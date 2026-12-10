@@ -1,0 +1,67 @@
+services:
+  user-db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${USER_DB_NAME:-user_db}
+      POSTGRES_USER: ${USER_DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${USER_DB_PASSWORD:-postgres}
+    volumes:
+      - user_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${USER_DB_USER:-postgres} -d ${USER_DB_NAME:-user_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  expense-db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${EXPENSE_DB_NAME:-expense_db}
+      POSTGRES_USER: ${EXPENSE_DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${EXPENSE_DB_PASSWORD:-postgres}
+    volumes:
+      - expense_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${EXPENSE_DB_USER:-postgres} -d ${EXPENSE_DB_NAME:-expense_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  user-service:
+    build:
+      context: ./user_service
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${USER_DB_USER:-postgres}:${USER_DB_PASSWORD:-postgres}@user-db:5432/${USER_DB_NAME:-user_db}
+      GRPC_PORT: 50051
+    ports:
+      - "8001:8001"
+      - "50051:50051"
+    depends_on:
+      user-db:
+        condition: service_healthy
+
+  expense-service:
+    build:
+      context: ./expense_service
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${EXPENSE_DB_USER:-postgres}:${EXPENSE_DB_PASSWORD:-postgres}@expense-db:5432/${EXPENSE_DB_NAME:-expense_db}
+      USER_GRPC_HOST: user-service:50051
+    ports:
+      - "8002:8002"
+    depends_on:
+      expense-db:
+        condition: service_healthy
+      user-service:
+        condition: service_started
+
+volumes:
+  user_pgdata:
+  expense_pgdata:
