@@ -2,8 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main]
   pull_request:
+    branches: [main]
 
 jobs:
   lint-and-test:
@@ -11,9 +12,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          python-version: "3.14"
+          python-version: "3.12"
 
       - name: Install dependencies
         run: |
@@ -27,10 +29,10 @@ jobs:
           ruff check .
           flake8 .
 
-      - name: Run tests
+      - name: Run unit tests
         env:
-          JWT_SECRET_KEY: test-secret
-          DATABASE_URL: sqlite:///:memory:
+          JWT_SECRET_KEY: "ci-test-secret-key-at-least-32-bytes"
+          DATABASE_URL: "sqlite:///:memory:"
         run: |
-          pytest user_service/tests
-          pytest expense_service/tests
+          PYTHONPATH=user_service pytest user_service/tests
+          PYTHONPATH=expense_service pytest expense_service/tests
