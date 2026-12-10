@@ -1,0 +1,20 @@
+info:
+  name: ValidateToken
+  type: grpc
+  seq: 7
+
+grpc:
+  url: "{{grpc_url}}"
+  method: /auth.AuthService/ValidateToken
+  methodType: unary
+  protoFilePath: ../proto/auth.proto
+  metadata:
+    - name: Authorization
+      value: Bearer {{access_token}}
+  message:
+    - title: message 1
+      message: |-
+        {
+          "token": "{{access_token}}"
+        }
+  auth: inherit

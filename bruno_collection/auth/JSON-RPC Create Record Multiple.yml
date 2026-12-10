@@ -1,0 +1,55 @@
+info:
+  name: JSON-RPC Create Record Multiple
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{expense_url}}/rpc"
+  headers:
+    - name: Authorization
+      value: Bearer {{access_token}}
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      [
+        {
+          "jsonrpc": "2.0",
+          "method": "create_record",
+          "params": {
+            "user_id": 1,
+            "category_id": 1,
+            "amount": 120.5
+          },
+          "id": 1
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "create_record",
+          "params": {
+            "user_id": 1,
+            "category_id": 1,
+            "amount": 45.0
+          },
+          "id": 2
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "create_record",
+          "params": {
+            "user_id": 1,
+            "category_id": 1,
+            "amount": 300.0
+          },
+          "id": 3
+        }
+      ]
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
